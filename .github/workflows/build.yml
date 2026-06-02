@@ -24,6 +24,7 @@ jobs:
         run: |
           mkdir -p docs
           cp cheatsheet.pdf docs/index.pdf
+          touch docs/.nojekyll
           cat > docs/index.html << 'EOF'
           <!DOCTYPE html>
           <html>
