@@ -1,0 +1,56 @@
+name: Build and Deploy PDF
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile LaTeX
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: cheatsheet.tex
+          latexmk_use_xelatex: false
+          extra_system_packages: "texlive-fonts-extra"
+
+      - name: Move PDF to docs/
+        run: |
+          mkdir -p docs
+          cp cheatsheet.pdf docs/index.pdf
+          cat > docs/index.html << 'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <title>Java Cheatsheet</title>
+            <style>
+              * { margin: 0; padding: 0; box-sizing: border-box; }
+              body { background: #1a1a1a; }
+              iframe {
+                display: block;
+                width: 100vw;
+                height: 100vh;
+                border: none;
+              }
+            </style>
+          </head>
+          <body>
+            <iframe src="index.pdf"></iframe>
+          </body>
+          </html>
+          EOF
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs

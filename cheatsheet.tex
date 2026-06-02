@@ -1,0 +1,555 @@
+\documentclass[9pt,letterpaper]{extarticle}
+\usepackage[margin=0.5in]{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+% Section titles
+\titleformat{\section}{\bfseries\normalsize\color{blue!70!black}}{}{0em}{}[\titlerule\vspace{2pt}]
+\titleformat{\subsection}{\bfseries\small\color{black}}{}{0em}{}
+\titlespacing{\section}{0pt}{5pt}{2pt}
+\titlespacing{\subsection}{0pt}{3pt}{1pt}
+
+% Lists
+\setlist[itemize]{itemsep=0pt, topsep=1pt, leftmargin=*}
+
+% Code style — footnotesize for page 1
+\lstset{
+  language=Java,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!80!black}\bfseries,
+  stringstyle=\color{red!70!black},
+  commentstyle=\color{green!50!black}\itshape,
+  backgroundcolor=\color{gray!8},
+  frame=single,
+  framesep=2pt,
+  framerule=0.4pt,
+  xleftmargin=4pt,
+  xrightmargin=3pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  aboveskip=2pt,
+  belowskip=2pt,
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{8pt}
+
+\begin{document}\thispagestyle{empty}%
+% ── Name / Student Number header ─────────────────────
+\noindent\textbf{Name:} Simon Del Villar \hfill \textbf{Student \#:} 33513516
+\vspace{3pt}
+\hrule
+\vspace{2pt}
+% ══════════════════════════════════════════════════════
+%  PAGE 1 — Basics, Types, I/O, Strings, Selection
+% ══════════════════════════════════════════════════════
+\noindent%
+% ─── COLUMN 1 ────────────────────────────────────────
+\begin{minipage}[t]{0.3\linewidth}
+
+\section{Program Structure}
+\begin{lstlisting}
+public class ClassName {
+  public static void main(String[] args) {
+    // code here
+  }
+}
+\end{lstlisting}
+\begin{itemize}
+  \item Every statement ends with \code{;}
+  \item Class name must match filename
+  \item \code{println()} newline; \code{print()} no newline
+\end{itemize}
+
+\subsection{Print Gotchas}
+\begin{lstlisting}
+println(2 + 5 + "A"); // "7A"
+println("A" + 2 + 5); // "A25"
+println("A" + (2+5)); // "A7"
+\end{lstlisting}
+
+\section{Error Types}
+\begin{itemize}
+  \item \textbf{Syntax} — compiler detected (bad code)
+  \item \textbf{Runtime} — crashes at execution (\code{4/0})
+  \item \textbf{Logic} — runs but wrong result
+\end{itemize}
+
+\section{Primitive Data Types}
+\vspace{2pt}
+\begin{tabular}{@{}llr@{}}
+\toprule
+\textbf{Type} & \textbf{Size} & \textbf{Range} \\
+\midrule
+\code{byte}    & 1 byte  & $-128$ to $127$ \\
+\code{short}   & 2 bytes & $\pm32{,}767$ \\
+\code{int}     & 4 bytes & $\pm2^{31}$ \\
+\code{long}    & 8 bytes & $\pm2^{63}$ \\
+\code{float}   & 4 bytes & $\pm3.4$E38 \\
+\code{double}  & 8 bytes & $\pm1.8$E308 \\
+\code{char}    & 2 bytes & single char \\
+\code{boolean} & 1 byte  & true / false \\
+\bottomrule
+\end{tabular}
+
+\vspace{3pt}
+\textbf{Widening (implicit OK):}\\
+\code{byte\,{\small->}\,short\,{\small->}\,int\,{\small->}\,long\,{\small->}\,float\,{\small->}\,double}
+
+\subsection{Declarations \& Constants}
+\begin{lstlisting}
+int x = 5, y = 10;
+final double PI = 3.14159; // constant
+var z = 5;    // inferred int
+var s = "Hi"; // inferred String
+\end{lstlisting}
+
+\subsection{Casting}
+\begin{lstlisting}
+int n = (int) 3.9;  // n = 3 (truncates!)
+// Augmented cast:
+int sum = 0;
+sum += 4.5; // same as sum=(int)(sum+4.5)=4
+\end{lstlisting}
+
+\section{Naming Rules}
+\begin{itemize}
+  \item Letters, digits, \code{\_}, \code{\$}; no leading digit
+  \item Cannot be reserved word, \code{true}/\code{false}/\code{null}
+  \item Variables/methods: \code{camelCase}
+  \item Classes: \code{CapitalizedEachWord}
+  \item Constants: \code{ALL\_CAPS}
+\end{itemize}
+
+\end{minipage}%
+\hfill%
+% ─── COLUMN 2 ────────────────────────────────────────
+\begin{minipage}[t]{0.3\linewidth}
+
+\section{Math Class (no import needed)}
+\begin{tabular}{@{}ll@{}}
+\code{Math.pow(a,b)} & $a^b$ \\[1pt]
+\code{Math.sqrt(x)}  & $\sqrt{x}$ \\[1pt]
+\code{Math.abs(x)}   & $|x|$ \\[1pt]
+\code{Math.ceil(x)}  & round up \\[1pt]
+\code{Math.floor(x)} & round down \\[1pt]
+\code{Math.round(x)} & nearest int \\[1pt]
+\code{Math.random()} & \code{[0.0,\,1.0)} \\
+\end{tabular}
+
+Random int in $[a, b]$:
+\begin{lstlisting}
+(int)(Math.random() * (b - a + 1)) + a
+\end{lstlisting}
+
+\section{Scanner (User Input)}
+\begin{lstlisting}
+import java.util.Scanner;
+Scanner input = new Scanner(System.in);
+int    n = input.nextInt();
+double d = input.nextDouble();
+String s = input.nextLine();
+input.close();
+\end{lstlisting}
+\textbf{int then String — flush the buffer!}
+\begin{lstlisting}
+int age = input.nextInt();
+input.nextLine(); // clears leftover '\n'
+String name = input.nextLine(); // OK now
+\end{lstlisting}
+
+\section{printf Formatting}
+\begin{lstlisting}
+System.out.printf("fmt", v1, v2, ...);
+\end{lstlisting}
+\begin{tabular}{@{}ll@{}}
+\code{\%d}    & integer \\[1pt]
+\code{\%f}    & float / double \\[1pt]
+\code{\%s}    & String \\[1pt]
+\code{\%c}    & char \\[1pt]
+\code{\%b}    & boolean \\[1pt]
+\code{\%5d}   & width 5, right-aligned \\[1pt]
+\code{\%-5d}  & width 5, left-aligned \\[1pt]
+\code{\%9.2f} & width 9, 2 decimal places \\
+\end{tabular}
+
+\section{char Type}
+\begin{lstlisting}
+char c = 'A';  char c2 = '\u0041'; // 'A'
+char ch = 'a'; System.out.println(++ch);// 'b'
+\end{lstlisting}
+\begin{tabular}{@{}ll@{}}
+\code{\textbackslash n} & newline \\[1pt]
+\code{\textbackslash t} & tab \\[1pt]
+\code{\textbackslash\textbackslash} & backslash \\[1pt]
+\code{\textbackslash"} & double quote \\
+\end{tabular}
+
+\vspace{2pt}
+
+\section{Character Class Methods}
+\begin{lstlisting}
+Character.isDigit(ch)        // true if digit
+Character.isLetter(ch)       // true if letter
+Character.isLetterOrDigit(ch)// true if either
+Character.isLowerCase(ch)    // true if lower
+Character.isUpperCase(ch)    // true if upper
+Character.toLowerCase(ch)    // returns lower
+Character.toUpperCase(ch)    // returns upper
+\end{lstlisting}
+
+\end{minipage}%
+\hfill%
+% ─── COLUMN 3 ────────────────────────────────────────
+\begin{minipage}[t]{0.3\linewidth}
+
+\section{String Methods}
+\begin{lstlisting}
+String s = "Hello";
+s.length()              // 5
+s.charAt(1)             // 'e'
+s.toUpperCase()         // "HELLO"
+s.toLowerCase()         // "hello"
+s.trim()                // strip whitespace
+s.substring(1)          // "ello"
+s.substring(1, 3)       // "el" (3 excluded!)
+s.indexOf("l")          // 2, returns -1 when not found
+s.lastIndexOf("l")      // 3
+s.equals("Hello")       // true
+s.equalsIgnoreCase("hello") // true
+s.compareTo("World")    // <0  (H < W)
+s.startsWith("He")      // true
+s.endsWith("lo")        // true
+\end{lstlisting}
+\textbf{Use \code{.equals()}, never \code{==}, for Strings!}
+
+\section{Selection Statements}
+
+\subsection{if / else-if / else}
+\begin{lstlisting}
+if (condition) {
+  // ...
+} else if (condition2) {
+  // ...
+} else {
+  // ...
+}
+\end{lstlisting}
+
+\subsection{switch}
+\begin{lstlisting}
+switch (x) {  // char/byte/short/int only
+  case 1: ...; break; // omit -> falls through!
+  case 2: ...; break;
+  default: ...;       // optional catch-all
+}
+\end{lstlisting}
+
+\subsection{Conditional (Ternary) Operator}
+\begin{lstlisting}
+y = (x > 0) ? 1 : -1;
+String s = (n%2==0) ? "even" : "odd";
+
+/*
+* Is the same as:
+* if (x > 0) {
+*    y = 1;
+* } else {
+*    y = -1;
+* }
+*/
+\end{lstlisting}
+
+\section{char Unicode Decimals}
+{\small Lowercase $=$ uppercase $+32$ (e.g.\ \code{'a'}$=97$)}\\[5pt]
+{\footnotesize\ttfamily
+\begin{tabular}{@{}*{5}{l}@{}}
+A=65&B=66&C=67&D=68&E=69\\
+F=70&G=71&H=72&I=73&J=74\\
+K=75&L=76&M=77&N=78&O=79\\
+P=80&Q=81&R=82&S=83&T=84\\
+U=85&V=86&W=87&X=88&Y=89\\
+Z=90\\
+\end{tabular}}
+
+\vspace{3pt}
+{\small\textbf{Digits} \code{'0'} starts at 48:}\\[5pt]
+{\footnotesize\ttfamily
+\begin{tabular}{@{}*{5}{l}@{}}
+0=48&1=49&2=50&3=51&4=52\\
+5=53&6=54&7=55&8=56&9=57\\
+\end{tabular}}
+
+\vspace{3.5pt}
+\section{Boolean \& Logical Operators}
+\begin{tabular}{@{}lll@{}}
+\code{!x}       & NOT & negation \\[1pt]
+\code{x \&\& y} & AND & both true \\[1pt]
+\code{x || y}   & OR  & either true \\[1pt]
+\code{x \^{} y} & XOR & exactly one true \\
+\end{tabular}
+
+Relational: \code{==\quad !=\quad <\quad >\quad <=\quad >=}
+
+\end{minipage}
+
+\newpage
+\newgeometry{top=0.55in, bottom=0.45in, left=0.55in, right=0.55in}
+
+% ══════════════════════════════════════════════════════
+%  PAGE 2 — All Loops, break/continue, Patterns, Mistakes
+% ══════════════════════════════════════════════════════
+\titlespacing{\section}{0pt}{8pt}{3pt}
+\titlespacing{\subsection}{0pt}{5pt}{2pt}
+\setlist[itemize]{itemsep=2pt, topsep=2pt, leftmargin=*}
+\lstset{aboveskip=3pt, belowskip=3pt, basicstyle=\ttfamily\small}
+
+\noindent%
+% ─── COLUMN 1 ────────────────────────────────────────
+\begin{minipage}[t]{0.3\linewidth}
+
+\section{Loops}
+
+\subsection{while — condition checked first}
+\begin{lstlisting}
+int i = 0;
+while (i < 10) {
+  // body
+  i++;       // must modify counter!
+}
+\end{lstlisting}
+May run \textbf{0 times} if condition starts false.
+
+\subsection{do-while — body runs at least once}
+\begin{lstlisting}
+do {
+  // body
+} while (condition); // semicolon required!
+\end{lstlisting}
+
+\subsection{Sentinel-controlled (unknown count)}
+\begin{lstlisting}
+int val = input.nextInt();
+while (val != -1) { // -1 = sentinel
+  // process val
+  val = input.nextInt();
+}
+\end{lstlisting}
+
+\subsection{for — use when count is known}
+\begin{lstlisting}
+for (init; condition; update) {
+  // body
+}
+for (int i = 0; i < 10; i++) {
+  System.out.println(i); // prints 0-9
+}
+\end{lstlisting}
+Order: \textbf{init} (once) $\to$ \textbf{check} $\to$ \textbf{body} $\to$ \textbf{update} $\to$ repeat.\\[3pt]
+If condition omitted $\Rightarrow$ infinite loop.
+
+\subsection{for $\equiv$ while — same thing}
+\begin{lstlisting}
+for (int i = 0; i < n; i++) { body; }
+
+// identical to:
+int i = 0;
+while (i < n) { body; i++; }
+\end{lstlisting}
+
+\subsection{Which Loop to Use?}
+\begin{itemize}
+  \item \textbf{for} — repetitions known in advance
+  \item \textbf{while} — unknown count; may run 0 times
+  \item \textbf{do-while} — body must run at least once
+\end{itemize}
+
+\end{minipage}%
+\hfill%
+% ─── COLUMN 2 ────────────────────────────────────────
+\begin{minipage}[t]{0.3\linewidth}
+
+\section{Nested Loops}
+\begin{lstlisting}
+for (int i = 1; i <= 3; i++) {    // outer
+  for (int j = 1; j <= 3; j++) { // inner
+    System.out.printf("%4d", i*j);
+  }
+  System.out.println(); // new line per row
+}
+\end{lstlisting}
+Inner loop runs fully for \textit{each} outer iteration.
+
+\section{break and continue}
+
+\subsection{break — exits the entire loop}
+\begin{lstlisting}
+for (int i = 0; i < 20; i++) {
+  if (i == 5) break;     // jump out
+  System.out.println(i); // prints 0-4
+}
+// resumes here after loop
+\end{lstlisting}
+Also stops fall-through in \code{switch}.
+
+\subsection{continue — skips current iteration}
+\begin{lstlisting}
+for (int i = 0; i < 10; i++) {
+  if (i == 5) continue;  // skip i=5
+  System.out.println(i); // prints 0-4, 6-9
+}
+\end{lstlisting}
+
+\section{Common Mistakes}
+\begin{itemize}
+  \item \code{=} assigns; \code{==} compares
+  \item Integer division: \code{5/2\,=\,2}; use \code{5.0/2} for 2.5
+  \item \code{switch} missing \code{break} $\Rightarrow$ falls into next case
+  \item \code{substring(a,b)} $\Rightarrow$ index \code{a} to \code{b-1}
+  \item \code{==} on Strings checks reference, not content
+  \item \code{for(...);} — semicolon makes an empty body!
+  \item \code{for(i=0,\,i<10,\,i++)} — use \code{;} not \code{,}
+  \item Infinite loop: forgot to update loop variable
+  \item \code{var} requires initializer; type fixed after
+  \item \code{do-while} missing \code{;} after closing \code{)}
+\end{itemize}
+
+\vspace{3pt}
+
+\section{Flowchart Symbols}
+\vspace{2pt}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  every node/.style={inner sep=3pt},
+  lbl/.style={anchor=west, font=\footnotesize},
+  desc/.style={anchor=west, font=\scriptsize, text=gray},
+]
+% Terminal (oval)
+\node[draw, ellipse, minimum width=1.4cm, minimum height=0.5cm,
+      fill=gray!10] (term) at (0.9,0) {\footnotesize Start};
+\node[lbl]  at (2.1, 0.12) {Terminal};
+\node[desc] at (2.1,-0.18) {Start / End};
+ 
+% Process (rectangle)
+\node[draw, rectangle, minimum width=1.4cm, minimum height=0.5cm,
+      fill=gray!10] (proc) at (0.9,-0.85) {\footnotesize x = x+1};
+\node[lbl]  at (2.1,-0.73) {Process};
+\node[desc] at (2.1,-0.99) {Action / Statement};
+ 
+% Decision (diamond)
+\node[draw, diamond, aspect=2, minimum width=1.6cm, minimum height=0.55cm,
+      fill=gray!10] (dec) at (0.9,-1.75) {\footnotesize x $>$ 0?};
+\node[lbl]  at (2.1,-1.63) {Decision};
+\node[desc] at (2.1,-1.89) {if / while / for};
+ 
+% I/O (parallelogram via trapezium)
+\node[draw, trapezium, trapezium left angle=75, trapezium right angle=105,
+      minimum width=1.4cm, minimum height=0.5cm,
+      fill=gray!10] (io) at (0.9,-2.62) {\footnotesize input};
+\node[lbl]  at (2.1,-2.50) {I/O};
+\node[desc] at (2.1,-2.76) {Input / Output};
+ 
+% Flow line (arrow)
+\draw[-{Stealth[length=4pt]}, thick]
+  (0.15,-3.4) -- (1.65,-3.4);
+\node[lbl]  at (2.1,-3.28) {Flow line};
+\node[desc] at (2.1,-3.54) {Direction of flow};
+ 
+\end{tikzpicture}
+
+\end{minipage}%
+\hfill%
+% ─── COLUMN 3 ────────────────────────────────────────
+\begin{minipage}[t]{0.3\linewidth}
+
+\section{Quick Patterns}
+
+\subsection{Sum 1 to n}
+\begin{lstlisting}
+int sum = 0;
+for (int i = 1; i <= n; i++) sum += i;
+\end{lstlisting}
+
+\subsection{Count digits of n}
+\begin{lstlisting}
+int count = 0;
+while (n != 0) { n /= 10; count++; }
+\end{lstlisting}
+
+\subsection{Reverse a number}
+\begin{lstlisting}
+int rev = 0;
+while (n != 0) {
+  rev = rev * 10 + n % 10;
+  n /= 10;
+}
+\end{lstlisting}
+
+\subsection{Average of 5 inputs}
+\begin{lstlisting}
+int sum = 0;
+for (int i = 0; i < 5; i++)
+  sum += input.nextInt();
+double avg = sum / 5.0; // 5.0 not 5!
+\end{lstlisting}
+
+\subsection{Swap two variables}
+\begin{lstlisting}
+int tmp = a; a = b; b = tmp;
+\end{lstlisting}
+
+\subsection{Even / odd check}
+\begin{lstlisting}
+if (x % 2 == 0) { /* even */ }
+else            { /* odd  */ }
+\end{lstlisting}
+
+\subsection{Find max of two}
+\begin{lstlisting}
+int max = (a > b) ? a : b;
+\end{lstlisting}
+
+\subsection{Sum until sentinel (0) - sum until input}
+\begin{lstlisting}
+int sum = 0, val = input.nextInt();
+while (val != 0) {
+  sum += val;
+  val = input.nextInt();
+}
+\end{lstlisting}
+
+\section{Operator Precedence}
+{\small Higher = evaluated first. Left to right at same level.}
+\vspace{2pt}
+
+{\footnotesize
+\begin{tabular}{@{}cll@{}}
+\toprule
+\textbf{P} & \textbf{Operators} & \textbf{Type} \\
+\midrule
+1 & \code{++}\,(post)\;\code{--}\,(post) & postfix \\
+2 & \code{++}\,(pre)\;\code{--}\,(pre)\;\code{+}\;\code{-}\;\code{!} & unary \\
+3 & \code{(type)} & cast \\
+4 & \code{*}\;\code{/}\;\code{\%} & multiplicative \\
+5 & \code{+}\;\code{-} & additive \\
+6 & \code{<}\;\code{>}\;\code{<=}\;\code{>=} & relational \\
+7 & \code{==}\;\code{!=} & equality \\
+8 & \code{\^{}} & XOR \\
+9 & \code{\&\&} & AND \\
+10 & \code{||} & OR \\
+11 & \code{?:} & ternary \\
+12 & \code{=}\;\code{+=}\;\code{-=}\;\code{*=}\;\code{/=} & assignment \\
+\bottomrule
+\end{tabular}}
+
+\end{minipage}
+\end{document}
